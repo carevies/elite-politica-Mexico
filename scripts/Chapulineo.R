@@ -33,6 +33,7 @@ politicos <- politicos %>%
     anio_fin = as.numeric(anio_fin)                      # convertir año inicial en número
   )
 
+# Haccer una columna para cada año
 elite_expandida <- politicos %>%
   mutate(anio_inicio = as.numeric(anio_inicio),
          anio_fin = as.numeric(anio_fin)) %>%
@@ -69,7 +70,7 @@ chapulines_por_cargo <- elite_expandida %>%
     .groups = "drop"
   )
 
-# Calculamos el porcentaje
+# Calcular el porcentaje
 porcentaje_chapulines_cargo <- chapulines_por_cargo %>%
   summarise(
     total = n(),
@@ -92,13 +93,13 @@ chapulines_combinado <- elite_expandida %>%
     .groups = "drop"
   )
 
+# Porcentaje total de chapulines
 porcentaje_chapulines_total <- chapulines_combinado %>%
   summarise(
     total = n(),
     chapulines = sum(chapulineo_total),
     porcentaje = round(100 * chapulines / total, 2)
   )
-
 
 
 ### Diagrama de Sankey
@@ -147,7 +148,7 @@ ggplot(flujos_corregidos,
   theme(legend.position = "none")
 
 
-### POR PERIODOS DE 2000-2012/2012-2025
+### POR PERIODOS DE 2000-2012/2013-2025
 # Crear variable de periodo
 politicos_periodo <- politicos %>%
   mutate(
@@ -187,7 +188,7 @@ ggplot(flujos,
 
 #### Estadística
 
-#Simplificardataset
+#Simplificar dataset
 politicos <- politicos %>%
   mutate(
     partido = case_when(
@@ -198,7 +199,7 @@ politicos <- politicos %>%
     )
   )
 
-# Ordenamos cronológicamente y detectamos cambios de partido
+# Ordenar cronológicamente y detectar cambios de partido
 politicos <- politicos %>%
   arrange(nombre, anio_inicio) %>%
   group_by(nombre) %>%
@@ -212,7 +213,7 @@ transiciones <- politicos %>%
   count(partido_anterior, partido, name = "n") %>%
   arrange(desc(n))
 
-
+# Graficar
 ggplot(transiciones, aes(x = partido_anterior, y = partido, fill = n)) +
   geom_tile(color = "white") +
   scale_fill_gradient(low = "white", high = "red") +
@@ -228,7 +229,7 @@ cambios <- politicos %>%
 tabla_trans <- table(cambios$partido_anterior, cambios$partido)
 prop.table(tabla_trans, margin = 1) # proporciones por fila
 
-chisq.test(tabla_trans)  # Cuidado: puede tener celdas <5
+chisq.test(tabla_trans) 
 
 # Tabla de frecuencia cruda
 tabla_cruda <- table(cambios$partido_anterior, cambios$partido)
@@ -250,10 +251,10 @@ tabla_df <- as.data.frame(tabla_prop) %>%
     values_fill = 0
   )
 
-# Convertimos a flextable
+# Convertir a flextable
 tabla_ft <- flextable(tabla_df)
 
-# Exportamos a Word
+# Exportar a Word
 doc <- read_docx() %>%
   body_add_par("Tabla cruzada: Proporción de cambios de partido", style = "heading 2") %>%
   body_add_flextable(tabla_ft)
@@ -261,63 +262,8 @@ doc <- read_docx() %>%
 print(doc, target = "tabla_cruzada_transfuguismo.docx")
 
 
-
-
-
+### NO FUNCIONA - ERRORES DE ESTIMACIÓN
 #Modelo de regresión multinomial
-library(nnet)
-library(dplyr)
-
-# Reasegurar factores
-cambios <- cambios %>%
-  filter(!is.na(partido_anterior), !is.na(partido)) %>%
-  mutate(
-    partido = as.factor(partido),
-    partido_anterior = as.factor(partido_anterior)
-  )
-
-cambios$partido <- relevel(cambios$partido, ref = "PRI")
-modelo_multinom <- multinom(partido ~ partido_anterior, data = cambios)
-summary(modelo_multinom)
-
-# Extraer coeficientes
-coef_multi <- coef(modelo_multi)
-
-# Convertir a tibble para manipulación
-library(tidyverse)
-
-tabla_coef <- as_tibble(coef_multi, rownames = "destino") %>%
-  pivot_longer(-destino, names_to = "origen", values_to = "coeficiente") %>%
-  pivot_wider(names_from = destino, values_from = coeficiente)
-
-tabla_coef_coords <- as_tibble(coef_multi, rownames = "destino") %>%
-  pivot_longer(-destino, names_to = "origen", values_to = "coeficiente") %>%
-  arrange(origen, destino)
-
-
-
-
-###
-
-library(blme)
-library(lme4)
-
-modelo_bayes <- bglmer(
-  partido ~ partido_anterior + (1 | estado) + (1 | nombre),
-  data = cambios,
-  family = binomial,
-  fixef.prior = normal()  # prior normal por defecto a los efectos fijos
-)
-
-summary(modelo_bayes)
-
-
-
-
-
-
-
-
 
 # Estandarizar y ordenar
 politicos_chapulines <- politicos %>%
@@ -328,13 +274,13 @@ politicos_chapulines <- politicos %>%
   filter(!is.na(partido)) %>%
   arrange(nombre, anio_inicio)
 
-# 2. Detectar chapulineo: personas con >1 partido
+# Detectar chapulineo: personas con >1 partido
 chapulines <- politicos_chapulines %>%
   group_by(nombre) %>%
   summarise(partidos_distintos = n_distinct(partido)) %>%
   filter(partidos_distintos > 1)
 
-# 3. Obtener primer y último partido para cada chapulín
+# Obtener primer y último partido para cada chapulín
 cambios_partido <- politicos_chapulines %>%
   semi_join(chapulines, by = "nombre") %>%
   group_by(nombre) %>%
@@ -354,40 +300,4 @@ modelo_chapulineo <- multinom(partido_origen ~ partido_destino, data = cambios_p
 
 # Mostrar resumen
 summary(modelo_chapulineo)
-
-
-tabla_flujo <- cambios_partido %>%
-  count(partido_origen, partido_destino) %>%
-  pivot_wider(names_from = partido_destino, values_from = n, values_fill = 0)
-
-# Extraer y preparar los coeficientes del modelo
-tabla_coef <- tidy(modelo_chapulineo) %>%
-  filter(term != "(Intercept)") %>%
-  mutate(
-    origen = gsub("partido_origen", "", term),
-    destino = y.level,
-    estimate = round(estimate, 2),
-    std.error = round(std.error, 2),
-    p_value = 2 * pnorm(-abs(estimate / std.error)),
-    signif = ifelse(p_value < 0.05, "*", "")
-  ) %>%
-  mutate(valor = paste0(estimate, signif)) %>%
-  select(destino, origen, valor)
-
-# Convertir a formato tabla (origen en filas, destino en columnas)
-matriz_coef <- tabla_coef %>%
-  pivot_wider(names_from = destino, values_from = valor) %>%
-  arrange(origen) %>%
-  rename(`Partido de origen` = origen)
-
-# Mostrar como tabla bonita
-gt(matriz_coef) %>%
-  tab_header(
-    title = "Probabilidad de absorción partidista",
-    subtitle = "Coeficientes log-odds de la regresión multinomial (2000–2025)"
-  ) %>%
-  tab_footnote("* p < 0.05") %>%
-  opt_table_font(font = list(gt::google_font("Times New Roman")))
-
-gtsave(gt(matriz_coef), "matriz_absorcion.docx")
 

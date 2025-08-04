@@ -14,10 +14,10 @@ library(broom.mixed)
 library(gtsummary)
 library(flextable)
 
-#Cargar dataset
+# Cargar dataset
 politicos <- read_excel("data/politicos.xlsx")
 
-#Preparar dataset
+# Preparar dataset
 politicos <- politicos %>%
   mutate(
     nombre = nombre %>%
@@ -35,7 +35,7 @@ politicos <- politicos %>%
 
 ### Descriptivos
 
-# Definir periodos electorales (ajusta los años según tus datos)
+# Definir periodos electorales (ajusta los años según datos)
 periodos <- seq(2000, 2025, by = 3)
 
 # Calcular año de debut de cada político
@@ -99,10 +99,10 @@ modelo_renovacion <- glmer(
   control = glmerControl(optimizer = "bobyqa")
 )
 
-# Resultado ordenado y claro
+# Resultado ordenado
 summary(modelo_renovacion)
   
-# Versión bonita para exportar
+# Versión para exportar
 tabla_renovacion <- tidy(modelo_renovacion, effects = "fixed", conf.int = TRUE, exponentiate = TRUE)
 print(tabla_renovacion)
 

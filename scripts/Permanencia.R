@@ -31,6 +31,7 @@ politicos <- politicos %>%
     anio_fin = as.numeric(anio_fin)                      # convertir año inicial en número
   )
 
+
 ### Descriptivos
 
 # Obtener permanencia de cada invidiuo
@@ -86,6 +87,7 @@ promedio_genero <- permanencia_individuos %>%
   summarise(promedio_anios = mean(anios_en_funcion, na.rm = TRUE)) %>%
   arrange(desc(promedio_anios))
 
+
 ### Análisis de superviviencia
 
 #Obtener transfugismo
@@ -105,7 +107,7 @@ chapulineo_por_persona <- politicos %>%
   ) %>%
   ungroup()
 
-# Dataser para analisis de supervivencia
+# Dataset para analisis de supervivencia
 politicos_supervivencia <- politicos %>%
   group_by(nombre) %>%
   summarise(
