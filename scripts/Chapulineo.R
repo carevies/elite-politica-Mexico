@@ -142,6 +142,18 @@ ggplot(flujos_corregidos,
   geom_stratum(width = 1/12, fill = "gray95", color = "black") +
   geom_text(stat = "stratum", aes(label = after_stat(stratum)), size = 3.2) +
   scale_x_discrete(limits = c("2000", "2024"), expand = c(.05, .05)) +
+  labs(
+    y = "Número de personas",
+    x = NULL,
+    title = NULL,
+  ) +
+  theme_minimal(base_family = "Times New Roman") +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(size = 14, face = "bold"),
+    axis.title.y = element_text(size = 12),
+    axis.text = element_text(size = 10)
+  )
   scale_fill_brewer(palette = "Paired") +
   ggtitle("Flujo de partidos entre 2000 y 2024") +
   theme_minimal(base_family = "Times") +
@@ -175,15 +187,35 @@ flujos <- politicos_periodo %>%
   count(`2000–2012`, `2013–2025`) %>%
   rename(source = `2000–2012`, target = `2013–2025`, value = n)
 
+# Orden explícito para cada eje
+orden_source <- c("MC", "PAN", "MORENA", "PRD", "SP", "PRI", "PT", "PVEM")
+orden_target <- c("MC", "MORENA", "PES", "PAN", "PRD", "PRI", "PT", "PVEM", "SP")
+
+# Reordenar factores en el dataframe
+flujos <- flujos %>%
+  mutate(
+    source = factor(source, levels = orden_source),
+    target = factor(target, levels = orden_target)
+  )
+
 # Sankey con ggalluvial
-ggplot(flujos,
-       aes(axis1 = source, axis2 = target, y = value)) +
-  geom_alluvium(aes(fill = source), width = 1/12) +
-  geom_stratum(width = 1/12, fill = "gray", color = "black") +
-  geom_text(stat = "stratum", aes(label = after_stat(stratum)), size = 3) +
-  scale_x_discrete(limits = c("2000", "2025"), expand = c(.05, .05)) +
-  ggtitle("Chapulineo entre partidos (2000–2012 vs 2013–2025)") +
-  theme_minimal()
+ggplot(flujos, aes(axis1 = source, axis2 = target, y = value)) +
+  geom_alluvium(aes(fill = source), width = 0.1) +
+  geom_stratum(width = 0.1, fill = "gray95", color = "black") +
+  geom_text(stat = "stratum", aes(label = after_stat(stratum)), size = 3, family = "Times New Roman") +
+  scale_x_discrete(limits = c("2000", "2025"), expand = c(.1, .1)) +
+  labs(
+    y = "Número de personas",
+    x = NULL,
+    title = NULL,
+  ) +
+  theme_minimal(base_family = "Times New Roman") +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(size = 14, face = "bold"),
+    axis.title.y = element_text(size = 12),
+    axis.text = element_text(size = 10)
+  )
 
 
 #### Estadística
@@ -300,4 +332,3 @@ modelo_chapulineo <- multinom(partido_origen ~ partido_destino, data = cambios_p
 
 # Mostrar resumen
 summary(modelo_chapulineo)
-

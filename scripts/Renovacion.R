@@ -8,6 +8,7 @@ library(purrr)
 library(tidyr)
 library(tibble)
 library(stringr)
+library(stringi)
 library(lubridate)
 library(lme4)
 library(broom.mixed)
@@ -117,6 +118,3 @@ tabla_modelo <- tbl_regression(
 
 as_flex_table(tabla_modelo) %>%
   save_as_docx(path = "tabla_modelo_renovacion.docx")
-
-  
-

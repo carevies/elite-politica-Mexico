@@ -31,9 +31,7 @@ politicos <- politicos %>%
     anio_fin = as.numeric(anio_fin)                      # convertir año inicial en número
   )
 
-
 ### Descriptivos
-
 # Obtener permanencia de cada invidiuo
 permanencia_individuos <- politicos %>%
   mutate(
