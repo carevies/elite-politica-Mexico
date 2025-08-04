@@ -1,6 +1,6 @@
 ##### Análisis de chapulineo
 
-rm(list = ls()) 
+rm(list = ls())
 
 library(dplyr)
 library(purrr)

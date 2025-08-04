@@ -1,6 +1,6 @@
 ##### Análisis de renovación
 
-rm(list = ls()) 
+rm(list = ls())
 
 library(readxl)
 library(dplyr)

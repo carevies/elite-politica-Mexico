@@ -1,6 +1,6 @@
 ##### Análisis de permanencia
 
-rm(list = ls()) 
+rm(list = ls())
 
 library(stringi)
 library(dplyr)

@@ -19,7 +19,7 @@ resultado_genero <- data.frame(nombre = sen$nombre, genero = NA_character_)
 
 
 # API Groq
-api_key <- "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" 
+api_key <- "XXX" 
 url <- "https://api.groq.com/openai/v1/chat/completions"
 
 # Ambiente para tokens
