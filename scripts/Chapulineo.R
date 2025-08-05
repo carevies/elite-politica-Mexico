@@ -158,6 +158,8 @@ ggplot(flujos_corregidos,
   ggtitle("Flujo de partidos entre 2000 y 2024") +
   theme_minimal(base_family = "Times") +
   theme(legend.position = "none")
+  
+write_xlsx(flujos_corregidos, "flujos_partidos_2000_2024.xlsx")
 
 
 ### POR PERIODOS DE 2000-2012/2013-2025
@@ -217,6 +219,7 @@ ggplot(flujos, aes(axis1 = source, axis2 = target, y = value)) +
     axis.text = element_text(size = 10)
   )
 
+write_xlsx(flujos, "flujos_2000-2012_2013-2024.xlsx")
 
 #### Estadística
 

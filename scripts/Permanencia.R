@@ -67,6 +67,8 @@ ggplot(permanencia_individuos, aes(x = "", y = anios_en_funcion)) +
     plot.caption = element_text(hjust = 0)
   )
 
+write_xlsx(permanencia_individuos, "datos_permanencia_politicos.xlsx")
+
 # Obtener permanencia de cada partido
 promedio_partido <- permanencia_individuos %>%
   group_by(partido_principal) %>%
